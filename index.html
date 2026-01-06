@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Real Fit Magic – AR Glasses Store</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #020617;
+      --surface: #0b1120;
+      --border: rgba(148,163,184,0.35);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.12);
+      --text: #e5e7eb;
+      --subtext: #9ca3af;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background: radial-gradient(circle at top,#0f172a 0,var(--bg) 55%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header + nav */
+    header {
+      padding: 8px 18px;
+      border-bottom: 1px solid rgba(148,163,184,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: radial-gradient(circle at top left,#22d3ee33,transparent 60%);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%,#38bdf8,#0f172a 70%);
+      border: 1px solid rgba(148,163,184,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.9),0 6px 14px rgba(15,23,42,0.9);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      color: #e5f3ff;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .logo {
+      font-weight: 700;
+      letter-spacing: .08em;
+      font-size: 18px;
+    }
+    .logo span { color: var(--accent); }
+    .tagline {
+      font-size: 12px;
+      color: var(--subtext);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+    .nav-tab {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: none;
+      background: transparent;
+      color: var(--subtext);
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.6);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 11px;
+      background: rgba(15,23,42,0.85);
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    /* Pages container */
+    .pages {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+    }
+    .page {
+      position: absolute;
+      inset: 0;
+      padding: 16px 18px 18px;
+      overflow: hidden;
+      display: none;
+    }
+    .page.active { display: block; }
+
+    /* Home page */
+    .home-grid {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0,1.4fr) minmax(0,1.6fr);
+      gap: 16px;
+    }
+    .hero {
+      background: radial-gradient(circle at top,#020617 0,var(--surface) 90%);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-logo-big {
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%,#38bdf8,#0f172a 70%);
+      border: 2px solid rgba(148,163,184,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.9),0 20px 40px rgba(15,23,42,0.95);
+      opacity: 0.9;
+    }
+    .hero-logo-big span {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: #e5f3ff;
+    }
+    .hero-title {
+      font-size: 26px;
+      font-weight: 700;
+      max-width: 430px;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--subtext);
+      max-width: 430px;
+    }
+    .hero-cta-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .btn-lg {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg,#22c55e,#06b6d4);
+      color: #020617;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: var(--text);
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .hero-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 11px;
+      color: #cbd5f5;
+      background: rgba(15,23,42,0.9);
+    }
+
+    .hero-preview {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top,#0ea5e922,#020617 65%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-mock {
+      width: 80%;
+      max-width: 520px;
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: #020617;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hero-mock-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--subtext);
+    }
+    .hero-mock-cam {
+      border-radius: 12px;
+      background: radial-gradient(circle at top,#0ea5e9,#020617 80%);
+      height: 170px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-mock-face {
+      position: absolute;
+      inset: 20px 60px;
+      border-radius: 999px;
+      border: 2px solid rgba(226,232,240,0.3);
+    }
+    .hero-mock-glasses {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 60%;
+      height: 35%;
+      border-radius: 999px;
+      border: 3px solid rgba(56,189,248,0.95);
+      transform: translate(-50%,-50%);
+    }
+    .muted {
+      font-size: 11px;
+      color: var(--subtext);
+    }
+
+    /* Shop page layout */
+    .main-shop {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.7fr 2.1fr 1.7fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .catalog {
+      background: radial-gradient(circle at top,#020617 0,var(--surface) 90%);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .catalog-title { font-size: 15px; font-weight: 600; }
+    .catalog-filter { font-size: 11px; color: var(--subtext); }
+    .product-list {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .product-card {
+      display: grid;
+      grid-template-columns: 70px minmax(0,1fr);
+      gap: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.35);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .product-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56,189,248,0.8);
+      box-shadow: 0 10px 25px rgba(15,23,42,0.9);
+    }
+    .product-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.6);
+    }
+    .product-thumb {
+      border-radius: 9px;
+      background: radial-gradient(circle at top,#0ea5e9,#0f172a 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .product-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(15,23,42,0.8));
+    }
+    .product-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+    .product-name { font-size: 14px; font-weight: 600; }
+    .product-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--subtext);
+    }
+    .price { font-weight: 600; color: #a5b4fc; }
+    .chip {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      font-size: 10px;
+    }
+    .product-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+    .btn-xs {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.45);
+      background: rgba(15,23,42,0.95);
+      color: var(--text);
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .btn-xs.primary {
+      border-color: rgba(56,189,248,0.9);
+      background: rgba(8,47,73,0.9);
+      color: #e0f2fe;
+    }
+
+    .preview {
+      position: relative;
+      border-radius: 18px;
+      background: #020617;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    #overlay {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #000;
+    }
+    .status-badge {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      border: 1px solid rgba(56,189,248,0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+    .preview-top-label {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 11px;
+    }
+    .preview-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ghost-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.9);
+      padding: 4px 8px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .sidepanel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pane {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .pane-title { font-weight: 600; }
+    .pill-count {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 11px;
+    }
+    .cart-list, .wish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 150px;
+      padding-right: 4px;
+    }
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      padding: 4px 6px;
+      border-radius: 9px;
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(31,41,55,0.9);
+    }
+    .line-main { display: flex; flex-direction: column; }
+    .line-name { font-weight: 500; }
+    .line-meta { color: var(--subtext); }
+    .line-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .icon-btn {
+      border-radius: 999px;
+      border: none;
+      background: rgba(30,64,175,0.9);
+      color: #e5e7eb;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .icon-btn.danger { background: rgba(185,28,28,0.9); }
+    .cart-summary {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      border-top: 1px solid rgba(55,65,81,0.9);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+    .checkout-btn {
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg,#6366f1,#22c55e);
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .info-item {
+      font-size: 11px;
+      color: var(--subtext);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 10px;
+      color: #cbd5f5;
+    }
+    .badge.primary {
+      border-color: rgba(56,189,248,0.8);
+      color: #7dd3fc;
+      background: rgba(15,23,42,0.9);
+    }
+
+    /* Cart page */
+    .cart-page-grid {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 2fr 1.4fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .table-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(31,41,55,0.9);
+      text-align: left;
+    }
+    th { color: var(--subtext); font-weight: 500; }
+    .align-right { text-align: right; }
+
+    .form-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+    }
+    .form-group label { color: var(--subtext); }
+    .form-group input, .form-group select {
+      border-radius: 8px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: #020617;
+      color: var(--text);
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .home-grid,
+      .main-shop,
+      .cart-page-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo-mark"><span>RF</span></div>
+      <div class="brand-text">
+        <div class="logo">Real<span>Fit</span> Magic</div>
+        <div class="tagline">Dark‑mode AR glasses store with live try‑on</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-page="home">Home</button>
+        <button class="nav-tab" data-page="shop">Shop & Try‑On</button>
+        <button class="nav-tab" data-page="cart">Cart</button>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span id="navStatus">Camera ready</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="pages">
+    <!-- HOME PAGE -->
+    <section class="page active" id="page-home">
+      <div class="home-grid">
+        <div class="hero">
+          <div class="hero-logo-big"><span>RF</span></div>
+          <div class="hero-title">
+            Try glasses <span>without</span> visiting the store.
+          </div>
+          <div class="hero-sub">
+            Explore our best‑selling frames, add favourites to wishlist, and see them on your face in real time using AI‑powered landmark tracking.
+          </div>
+          <div class="hero-cta-row">
+            <button class="btn-lg btn-primary" data-go="shop">Start AR try‑on</button>
+            <button class="btn-lg btn-outline" data-go="cart">View cart</button>
+          </div>
+          <div class="hero-badges">
+            <div class="hero-badge">Real‑Fit RF engine</div>
+            <div class="hero-badge">Live eye & nose tracking</div>
+            <div class="hero-badge">Dynamic scale per frame</div>
+            <div class="hero-badge">Wishlist & cart built‑in</div>
+          </div>
+        </div>
+        <div class="hero-preview">
+          <div class="hero-mock">
+            <div class="hero-mock-top">
+              <span>Preview · AR camera</span>
+              <span>Skyline Blue Aviator</span>
+            </div>
+            <div class="hero-mock-cam">
+              <div class="hero-mock-face"></div>
+              <div class="hero-mock-glasses"></div>
+            </div>
+            <div class="muted">Real camera experience is in the “Shop & Try‑On” tab.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP + TRY-ON PAGE -->
+    <section class="page" id="page-shop">
+      <div class="main-shop">
+        <section class="catalog">
+          <div class="catalog-header">
+            <div class="catalog-title">Glasses collection</div>
+            <div class="catalog-filter">3 styles · RF‑tuned fit</div>
+          </div>
+          <div id="productList" class="product-list"></div>
+        </section>
+
+        <section class="preview">
+          <div class="preview-top-label" id="previewTitle">Try‑on: none selected</div>
+          <canvas id="overlay"></canvas>
+          <div class="status-badge">
+            <span class="status-dot"></span>
+            <span id="status">Initializing camera…</span>
+          </div>
+          <div class="preview-controls">
+            <button class="ghost-btn" id="mirrorBtn">Flip view</button>
+            <button class="ghost-btn" id="resetBtn">Reset frame size</button>
+          </div>
+        </section>
+
+        <section class="sidepanel">
+          <div class="pane">
+            <div class="pane-header">
+              <div class="pane-title">Cart</div>
+              <div class="pill-count"><span id="cartCount">0</span> items</div>
+            </div>
+            <div id="cartList" class="cart-list"></div>
+            <div class="cart-summary">
+              <span>Total</span>
+              <span id="cartTotal">₹0</span>
+            </div>
+            <button class="checkout-btn" data-go="cart">Go to checkout</button>
+          </div>
+
+          <div class="pane">
+            <div class="pane-header">
+              <div class="pane-title">Wishlist</div>
+              <div class="pill-count"><span id="wishCount">0</span> saved</div>
+            </div>
+            <div id="wishList" class="wish-list"></div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-header">
+              <div class="pane-title">Fit insights</div>
+            </div>
+            <div class="info-item" id="fitInfo">Point your face to the camera to start tracking.</div>
+            <div class="info-item" id="poseInfo">Head rotation: 0°</div>
+            <div class="badge-row">
+              <span class="badge primary">Real‑Fit RF engine</span>
+              <span class="badge">Eye & nose landmarks</span>
+              <span class="badge">Dynamic scaling</span>
+              <span class="badge">Wishlist & cart</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- CART PAGE -->
+    <section class="page" id="page-cart">
+      <div class="cart-page-grid">
+        <div class="table-card">
+          <div class="pane-header">
+            <div class="pane-title">Cart overview</div>
+            <div class="pill-count"><span id="cartCountBig">0</span> items</div>
+          </div>
+          <div style="overflow:auto; flex:1;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Style</th>
+                  <th>Qty</th>
+                  <th class="align-right">Price</th>
+                  <th class="align-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="cartTableBody"></tbody>
+            </table>
+          </div>
+          <div class="cart-summary">
+            <span>Cart total</span>
+            <span id="cartTotalBig">₹0</span>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="pane-header">
+            <div class="pane-title">Checkout (demo)</div>
+          </div>
+          <div class="form-group">
+            <label>Full name</label>
+            <input placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label>Shipping address</label>
+            <input placeholder="Street, city, state" />
+          </div>
+          <div class="form-group">
+            <label>Region</label>
+            <select>
+              <option>India</option>
+              <option>USA</option>
+              <option>Europe</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Payment method</label>
+            <select>
+              <option>UPI / Wallet (demo)</option>
+              <option>Credit / Debit card</option>
+              <option>Cash on delivery</option>
+            </select>
+          </div>
+          <div class="muted">
+            This is a demo checkout – no real payment is processed. Use it in your project report to show full e‑commerce flow.
+          </div>
+          <button class="checkout-btn">Place order (demo)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    FaceLandmarker,
+    FilesetResolver
+  } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0";  // [web:26]
+
+  /* NAV / PAGES */
+  const pages = {
+    home: document.getElementById("page-home"),
+    shop: document.getElementById("page-shop"),
+    cart: document.getElementById("page-cart")
+  };
+  const navTabs = document.querySelectorAll(".nav-tab");
+  const navStatusEl = document.getElementById("navStatus");
+
+  function showPage(id) {
+    Object.entries(pages).forEach(([key, el]) => {
+      el.classList.toggle("active", key === id);
+    });
+    navTabs.forEach(t => t.classList.toggle("active", t.dataset.page === id));
+  }
+
+  navTabs.forEach(tab => {
+    tab.addEventListener("click", () => showPage(tab.dataset.page));
+  });
+  document.querySelectorAll("[data-go]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.go;
+      if (target) showPage(target);
+    });
+  });
+
+  /* PRODUCT DATA */
+  const products = [
+    {
+      id: "aviator",
+      name: "Skyline Blue Aviator",
+      tag: "Aviator",
+      fit: "Unisex · Medium",
+      price: 1999,
+      img: "glasses-aviator.png",
+      defaultScale: 1.4
+    },
+    {
+      id: "round",
+      name: "Minimal Black Round",
+      tag: "Round",
+      fit: "Classic · Everyday",
+      price: 1799,
+      img: "glasses-round.png",
+      defaultScale: 1.3
+    },
+    {
+      id: "lite",
+      name: "Lite Frame Crystal",
+      tag: "Lite",
+      fit: "Slim · Lightweight",
+      price: 1699,
+      img: "glasses-lite.png",
+      defaultScale: 1.2
+    }
+  ];
+
+  const productListEl = document.getElementById("productList");
+  const previewTitleEl = document.getElementById("previewTitle");
+  const cartListEl = document.getElementById("cartList");
+  const wishListEl = document.getElementById("wishList");
+  const cartCountEl = document.getElementById("cartCount");
+  const wishCountEl = document.getElementById("wishCount");
+  const cartTotalEl = document.getElementById("cartTotal");
+  const cartCountBigEl = document.getElementById("cartCountBig");
+  const cartTableBodyEl = document.getElementById("cartTableBody");
+  const cartTotalBigEl = document.getElementById("cartTotalBig");
+  const fitInfoEl = document.getElementById("fitInfo");
+  const poseInfoEl = document.getElementById("poseInfo");
+  const statusEl = document.getElementById("status");
+
+  const canvas = document.getElementById("overlay");
+  const ctx = canvas.getContext("2d");
+  const mirrorBtn = document.getElementById("mirrorBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const video = document.createElement("video");
+  video.autoplay = true;
+  video.playsInline = true;
+
+  let mirrored = false;
+  const glassesImg = new Image();
+  let currentProduct = null;
+  let faceLandmarker;
+  let running = false;
+  let renderScale = 1.4;
+
+  /* RENDER PRODUCTS */
+  function renderProducts() {
+    productListEl.innerHTML = "";
+    products.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.dataset.id = p.id;
+      card.innerHTML = `
+        <div class="product-thumb">
+          <img src="${p.img}" alt="${p.name}">
+        </div>
+        <div class="product-main">
+          <div class="product-name">${p.name}</div>
+          <div class="product-meta-row">
+            <span>${p.fit}</span>
+            <span class="price">₹${p.price}</span>
+          </div>
+          <div class="product-meta-row">
+            <span class="chip">${p.tag}</span>
+            <span style="font-size:10px;color:#9ca3af;">Virtual stock · 24h delivery</span>
+          </div>
+          <div class="product-actions">
+            <button class="btn-xs primary" data-action="try">Try on</button>
+            <button class="btn-xs" data-action="cart">Add to cart</button>
+            <button class="btn-xs" data-action="wish">Wishlist</button>
+          </div>
+        </div>
+      `;
+      productListEl.appendChild(card);
+    });
+  }
+  renderProducts();
+
+  /* CART & WISHLIST */
+  const cart = [];
+  const wishlist = [];
+
+  function addToCart(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    const existing = cart.find(x => x.id === id);
+    if (existing) existing.qty += 1;
+    else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+    updateCartUI();
+  }
+  function removeFromCart(id) {
+    const idx = cart.findIndex(x => x.id === id);
+    if (idx !== -1) cart.splice(idx,1);
+    updateCartUI();
+  }
+  function addToWishlist(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    if (!wishlist.find(x => x.id === id)) wishlist.push({id:p.id,name:p.name});
+    updateWishlistUI();
+  }
+  function removeFromWishlist(id) {
+    const idx = wishlist.findIndex(x => x.id === id);
+    if (idx !== -1) wishlist.splice(idx,1);
+    updateWishlistUI();
+  }
+
+  function updateCartUI() {
+    cartListEl.innerHTML = "";
+    cartTableBodyEl.innerHTML = "";
+    let total = 0;
+
+    cart.forEach(item => {
+      total += item.price * item.qty;
+
+      const row = document.createElement("div");
+      row.className = "line-item";
+      row.innerHTML = `
+        <div class="line-main">
+          <span class="line-name">${item.name}</span>
+          <span class="line-meta">Qty ${item.qty} · ₹${item.price}</span>
+        </div>
+        <div class="line-actions">
+          <button class="icon-btn" data-id="${item.id}" data-act="inc">+</button>
+          <button class="icon-btn" data-id="${item.id}" data-act="dec">−</button>
+          <button class="icon-btn danger" data-id="${item.id}" data-act="del">x</button>
+        </div>
+      `;
+      cartListEl.appendChild(row);
+
+      const tr = document.createElement("tr");
+      const meta = products.find(p=>p.id===item.id);
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td>${meta ? meta.tag : ""}</td>
+        <td>${item.qty}</td>
+        <td class="align-right">₹${item.price}</td>
+        <td class="align-right">₹${item.price * item.qty}</td>
+      `;
+      cartTableBodyEl.appendChild(tr);
+    });
+
+    const count = cart.reduce((s,x)=>s+x.qty,0);
+    cartCountEl.textContent = count;
+    cartCountBigEl.textContent = count;
+    cartTotalEl.textContent = "₹" + total;
+    cartTotalBigEl.textContent = "₹" + total;
+  }
+
+  cartListEl.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const act = btn.dataset.act;
+    const item = cart.find(x=>x.id===id);
+    if (!item) return;
+    if (act === "inc") item.qty += 1;
+    if (act === "dec") item.qty = Math.max(1,item.qty-1);
+    if (act === "del") removeFromCart(id);
+    updateCartUI();
+  });
+
+  function updateWishlistUI() {
+    wishListEl.innerHTML = "";
+    wishlist.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "line-item";
+      row.innerHTML = `
+        <div class="line-main">
+          <span class="line-name">${item.name}</span>
+          <span class="line-meta">Saved for later</span>
+        </div>
+        <div class="line-actions">
+          <button class="icon-btn" data-id="${item.id}" data-act="add">Add to cart</button>
+          <button class="icon-btn danger" data-id="${item.id}" data-act="del">x</button>
+        </div>
+      `;
+      wishListEl.appendChild(row);
+    });
+    wishCountEl.textContent = wishlist.length;
+  }
+
+  wishListEl.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const act = btn.dataset.act;
+    if (act === "add") addToCart(id);
+    if (act === "del") removeFromWishlist(id);
+  });
+
+  /* PRODUCT INTERACTIONS */
+  function setActiveCard(id) {
+    document.querySelectorAll(".product-card").forEach(c=>{
+      c.classList.toggle("active", c.dataset.id === id);
+    });
+  }
+  function loadProductForTryOn(id) {
+    const p = products.find(x=>x.id===id);
+    if (!p) return;
+    currentProduct = p;
+    renderScale = p.defaultScale;
+    glassesImg.src = p.img;
+    previewTitleEl.textContent = "Try‑on: " + p.name;
+    fitInfoEl.textContent = "Anchoring " + p.tag + " frame using eye corners & nose bridge.";
+    setActiveCard(id);
+  }
+
+  productListEl.addEventListener("click", e => {
+    const card = e.target.closest(".product-card");
+    if (!card) return;
+    const id = card.dataset.id;
+    const actionBtn = e.target.closest("button");
+    const action = actionBtn?.dataset.action;
+
+    if (!action) {
+      loadProductForTryOn(id);
+      return;
+    }
+    if (action === "try") loadProductForTryOn(id);
+    if (action === "cart") addToCart(id);
+    if (action === "wish") addToWishlist(id);
+  });
+
+  loadProductForTryOn(products[0].id);
+
+  /* AR / MEDIAPIPE */
+  async function initCameraAndModel() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" }
+      });
+      video.srcObject = stream;
+      await new Promise(res => video.onloadedmetadata = res);
+    } catch (e) {
+      statusEl.textContent = "Camera error: " + e.message;
+      navStatusEl.textContent = "Camera blocked";
+      return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    statusEl.textContent = "Loading AI face tracker…";
+    navStatusEl.textContent = "Loading AI tracker…";
+
+    const filesetResolver = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0/wasm"
+    ); // [web:26]
+
+    faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+      baseOptions: {
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+      },
+      numFaces: 1,
+      runningMode: "VIDEO"
+    });
+
+    statusEl.textContent = "Face model ready – look at the camera.";
+    navStatusEl.textContent = "Tracking face in real time";
+    running = true;
+    requestAnimationFrame(loop);
+  }
+
+  function drawGlasses(landmarks) {
+    if (!glassesImg.complete || !currentProduct) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const leftEyeOuter  = landmarks[33];
+    const rightEyeOuter = landmarks[263];
+    const noseBridge    = landmarks[6];
+
+    const x1 = leftEyeOuter.x * w;
+    const y1 = leftEyeOuter.y * h;
+    const x2 = rightEyeOuter.x * w;
+    const y2 = rightEyeOuter.y * h;
+
+    const cx = (x1 + x2) / 2;
+    const cy = (y1 + y2) / 2;
+
+    const eyeDist = Math.hypot(x2 - x1, y2 - y1);
+    const renderWidth  = eyeDist * renderScale;
+    const aspect       = glassesImg.height / glassesImg.width;
+    const renderHeight = renderWidth * aspect;
+
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const angleDeg = (angle * 180 / Math.PI).toFixed(1);
+    poseInfoEl.textContent = "Head rotation: " + angleDeg + "°";
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    const offsetY = -renderHeight * 0.05;
+
+    ctx.drawImage(
+      glassesImg,
+      -renderWidth / 2,
+      -renderHeight / 2 + offsetY,
+      renderWidth,
+      renderHeight
+    );
+
+    ctx.restore();
+
+    fitInfoEl.textContent = currentProduct.name +
+      " · scale " + renderScale.toFixed(2) + "x · anchored on eye corners & nose bridge.";
+  }
+
+  function loop(timestamp) {
+    if (!running) return;
+
+    ctx.save();
+    if (mirrored) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1,1);
+    }
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    if (faceLandmarker) {
+      const result = faceLandmarker.detectForVideo(video, timestamp);
+      const faces = result.faceLandmarks;
+      if (faces && faces.length > 0) {
+        statusEl.textContent = "Face detected – AR glasses active.";
+        drawGlasses(faces[0]);
+      } else {
+        statusEl.textContent = "No face detected – step into frame.";
+        fitInfoEl.textContent = "Waiting for stable landmarks…";
+      }
+    }
+    ctx.restore();
+
+    requestAnimationFrame(loop);
+  }
+
+  mirrorBtn.addEventListener("click", () => { mirrored = !mirrored; });
+  resetBtn.addEventListener("click", () => {
+    if (currentProduct) renderScale = currentProduct.defaultScale;
+  });
+
+  window.addEventListener("load", () => {
+    showPage("home");
+    initCameraAndModel();
+  });
+</script>
+</body>
+</html>
